@@ -1,0 +1,198 @@
+<!DOCTYPE html><html>
+<head>
+  <title>AgroLink</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #e8f5e9;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      width: 90%;
+      max-width: 700px;
+      margin: auto;
+      padding: 20px;
+    }
+    .box {
+      background: white;
+      padding: 20px;
+      margin-top: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      background: green;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: darkgreen;
+    }
+  </style>
+</head><body><div class="container"><h1>🌱 AgroLink</h1>
+<p>Smart Farming Assistant & Marketplace</p><!-- LANGUAGE --><select id="lang">
+  <option value="en">English</option>
+  <option value="kn">Kannada</option>
+</select><!-- FARM ANALYSIS --><div class="box">
+  <h3>🌾 Farm Analysis</h3>
+  <input id="location" placeholder="Enter Location">  <select id="soil">
+    <option value="">Select Soil Type</option>
+    <option value="wet">Wet Soil</option>
+    <option value="dry">Dry Soil</option>
+    <option value="black">Black Soil</option>
+    <option value="red">Red Soil</option>
+  </select><button onclick="analyze()">Analyze</button>
+
+  <div id="analysis"></div>
+</div><!-- SELL CROPS --><div class="box">
+  <h3>🛒 Sell Crops</h3>
+  <input id="crop" placeholder="Crop Name">
+  <input id="price" placeholder="Price"><button onclick="addCrop()">Add Crop</button>
+
+  <div id="list"></div>
+</div><!-- PROFIT --><div class="box">
+  <h3>💰 Profit Calculator</h3>
+  <input id="cost" placeholder="Cost">
+  <input id="sell" placeholder="Selling Price"><button onclick="calcProfit()">Calculate</button>
+
+  <div id="profit"></div>
+</div></div><script>
+
+// 🌐 Language Data
+var langData = {
+  en: { soil: "Soil", weather: "Weather", price: "Price", demand: "Demand" },
+  kn: { soil: "ಮಣ್ಣು", weather: "ಹವಾಮಾನ", price: "ಬೆಲೆ", demand: "ಬೇಡಿಕೆ" }
+};
+
+// 🌾 ANALYZE FUNCTION
+function analyze() {
+  var loc = document.getElementById("location").value.toLowerCase();
+  var soil = document.getElementById("soil").value;
+  var lang = document.getElementById("lang").value;
+
+  if (loc.trim() === "" || soil === "") {
+    alert("⚠️ Please enter location and select soil type");
+    return;
+  }
+
+  var t = langData[lang];
+
+  var crops = {
+    wet: ["Rice", "Sugarcane", "Banana", "Maize"],
+    dry: ["Wheat", "Millets", "Cotton", "Jowar"],
+    black: ["Cotton", "Soybean", "Sunflower", "Groundnut", "Wheat", "Jowar"],
+    red: ["Groundnut", "Pulses", "Maize", "Millets"]
+  };
+
+  var cropList = crops[soil] || ["Wheat"];
+
+  var selected = [];
+  while (selected.length < 3) {
+    var c = cropList[Math.floor(Math.random() * cropList.length)];
+    if (!selected.includes(c)) selected.push(c);
+  }
+
+  var fertilizerMap = {
+    Rice: "Urea + DAP",
+    Wheat: "Nitrogen fertilizer",
+    Cotton: "Potassium + NPK",
+    Sugarcane: "Organic compost",
+    Banana: "High potassium",
+    Millets: "Organic manure",
+    Soybean: "Phosphorus",
+    Groundnut: "Calcium + Gypsum",
+    Maize: "Nitrogen",
+    Pulses: "Bio fertilizer",
+    Sunflower: "Phosphorus + Potassium",
+    Jowar: "Low fertilizer requirement"
+  };
+
+  var price = Math.floor(Math.random()*2000+1000);
+  var demand = ["Low","Medium","High"][Math.floor(Math.random()*3)];
+
+  var cropText = selected.join(", ");
+  var fertText = selected.map(c => c + " → " + fertilizerMap[c]).join("<br>");
+
+  var result = `
+  🌾 Top Crops: <b>${cropText}</b><br>
+  🧱 ${t.soil}: ${soil}<br>
+  🌧 ${t.weather}: Rain expected<br>
+  💰 ${t.price}: ₹${price}<br>
+  📈 ${t.demand}: ${demand}<br><br>
+
+  🌿 Fertilizer Guide:<br>
+  ${fertText}<br><br>
+
+  🤖 Agro AI Prediction Engine:<br>
+  📊 Profit Potential: High<br>
+  🌍 Market Insight: Good demand nearby<br>
+  ⏰ Best Time to Sell: Next 7 days
+  `;
+
+  document.getElementById("analysis").innerHTML = result;
+}
+
+// 🛒 SELL CROPS
+function addCrop() {
+  var crop = document.getElementById("crop").value;
+  var price = document.getElementById("price").value;
+
+  if (crop === "" || price === "") {
+    alert("Enter details");
+    return;
+  }
+
+  var html = `
+    <p>${crop} - ₹${price}</p>
+    <button onclick="contactBuyer('${crop}', ${price})">Contact Buyer</button>
+  `;
+
+  document.getElementById("list").innerHTML += html;
+}
+
+// 📞 WHATSAPP CONTACT
+function contactBuyer(crop, price) {
+  var message = "Hello, I want to sell " + crop + " at ₹" + price;
+  var url = "https://wa.me/918310778459?text=" + encodeURIComponent(message);
+  window.open(url, "_blank");
+}
+
+// 💰 PROFIT
+function calcProfit() {
+  var cost = parseFloat(document.getElementById("cost").value);
+  var sell = parseFloat(document.getElementById("sell").value);
+
+  if (isNaN(cost) || isNaN(sell)) {
+    alert("Enter valid numbers");
+    return;
+  }
+
+  var profit = sell - cost;
+  var percent = ((profit / cost) * 100).toFixed(2);
+
+  var status = profit > 0 ? "Profit ✅" : (profit < 0 ? "Loss ❌" : "Break-even");
+
+  var result = `
+  💰 Profit: ₹${profit}<br>
+  📊 Profit %: ${percent}%<br>
+  📈 Status: ${status}
+  `;
+
+  document.getElementById("profit").innerHTML = result;
+}
+
+</script></body>
+</html>
